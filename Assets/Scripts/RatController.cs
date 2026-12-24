@@ -9,6 +9,8 @@ public class RatController : MonoBehaviour
     private NavMeshAgent self_agent;
     private bool following_player = true;
 
+    public string[] rat_voicelines = { };
+    public float text_display_time = 3.0f;
     private void Start()
     {
         self_agent = GetComponent<NavMeshAgent>();
@@ -43,6 +45,16 @@ public class RatController : MonoBehaviour
     public void Whistle()
     {
         following_player = true;
+    }
+
+    public void TalkToRat()
+    {
+        if (rat_voicelines.Length <= 0)
+        {
+            Debug.Log("Error here, no voicelines for rat");
+            return;
+        }
+        CanvasSystem.canvas_system.DisplayDialogue(rat_voicelines[Random.Range(0, rat_voicelines.Length)], text_display_time);
     }
 }
 

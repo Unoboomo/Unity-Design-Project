@@ -1,17 +1,18 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
-public class MouseInputs : MonoBehaviour
+public class PlayerInputs : MonoBehaviour
 {
     public GameObject SlingshotPelletPrefab;
     public float z_distance = 1f;
     public float min_sling_force = 10f;
     public float max_sling_force = 30f;
     public float max_charge_time = 1.5f;
-    public bool has_slingshot = false;
-
+    
     public RatController rat;
+    public TvController tv;
 
     public GameObject MarkerPrefab;
     public LayerMask HitClickMask;
@@ -20,9 +21,11 @@ public class MouseInputs : MonoBehaviour
     private GameObject CurrentMarker;
     private float charge_start_time = 0f;
 
-    public TMP_Text dialogue_box;
     public float talk_distance = 2f;
-    public string[] rat_voicelines = { };
+
+    private void Start()
+    {
+    }
     public void OnFire(InputValue value)
     {
         float charge_total_time;
@@ -32,7 +35,8 @@ public class MouseInputs : MonoBehaviour
         Vector2 mouse_screen_pos;
         Vector3 mouse_world_pos;
         GameObject new_pellet;
-        if (!has_slingshot)
+
+        if (!GameSystem.game_system.player_has_slingshot)
         {
             return;
         }
@@ -40,8 +44,9 @@ public class MouseInputs : MonoBehaviour
         {
             charge_start_time = Time.time;
         }
-        else
+        else if (GameSystem.game_system.ammo_count > 0)
         {
+            GameSystem.game_system.ChangeAmmoCount(-1);
             charge_total_time = Time.time - charge_start_time;
             charge_start_time = 0f;
             sling_force_percentage = Mathf.Clamp01(charge_total_time / max_charge_time);
@@ -96,21 +101,23 @@ public class MouseInputs : MonoBehaviour
 
     public void OnInteract(InputValue value)
     {
-        if (value.isPressed && Vector3.Distance(transform.position,rat.transform.position) < talk_distance)
+        if (value.isPressed && Vector2.Distance(new Vector2(transform.position.x, transform.position.z), 
+            new Vector2(tv.transform.position.x, tv.transform.position.z)) < talk_distance)
         {
-            if (rat_voicelines.Length <= 0)
-            {
-                Debug.Log("Error here, no voicelines for rat");
-                return;
-            }
-            dialogue_box.text = rat_voicelines[Random.Range(0, rat_voicelines.Length)];
-            CancelInvoke(nameof(ClearDialogueBox));
-            Invoke(nameof(ClearDialogueBox), 3f);
+            tv.TalkToTV();
+        }
+        else if (value.isPressed && Vector2.Distance(new Vector2(transform.position.x, transform.position.z),
+            new Vector2(rat.transform.position.x, rat.transform.position.z)) < talk_distance)
+        {
+            rat.TalkToRat();
         }
     }
 
-    public void ClearDialogueBox()
+    public void OnRestart(InputValue value)
     {
-        dialogue_box.text = "";
+        if (GameSystem.game_system.GameOver())
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
     }
 }

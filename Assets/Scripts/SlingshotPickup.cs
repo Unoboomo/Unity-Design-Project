@@ -2,18 +2,15 @@ using UnityEngine;
 
 public class SlingshotPickup : MonoBehaviour
 {
+    private void Start()
+    {
+    }
     private void OnTriggerEnter(Collider other)
     {
-        MouseInputs inputs;
-        if (other.CompareTag("Player"))
+        if (other.CompareTag("Player")||other.CompareTag("Pet"))
         {
-            inputs = other.GetComponentInParent<MouseInputs>();
-            if (inputs == null)
-            {
-                Debug.Log("Error here");
-                return;
-            }
-            inputs.has_slingshot = true;
+            GameSystem.game_system.player_has_slingshot = true;
+            GameSystem.game_system.PlayPickup();
             Destroy(gameObject);
         }
     }
